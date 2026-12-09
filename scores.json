@@ -19,33 +19,5 @@
     "rooms": 9,
     "won": false,
     "mode": "normal"
-  },
-  {
-    "name": "Dino",
-    "score": 1002,
-    "rooms": 5,
-    "won": true,
-    "mode": "curto"
-  },
-  {
-    "name": "Dino",
-    "score": 990,
-    "rooms": 5,
-    "won": true,
-    "mode": "curto"
-  },
-  {
-    "name": "Dino",
-    "score": 976,
-    "rooms": 5,
-    "won": true,
-    "mode": "curto"
-  },
-  {
-    "name": "Dino",
-    "score": 362,
-    "rooms": 4,
-    "won": false,
-    "mode": "curto"
   }
 ]

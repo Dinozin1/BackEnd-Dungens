@@ -6,11 +6,13 @@ computador infetado: as cartas são comandos, os inimigos são bugs, vírus e o
 boss final (**O Rootkit**). Escolhe o modo **Normal (10 salas)** ou **Rápido (5 salas)**.
 
 ## Instalar e executar
-Só precisa do Python 3.9+. A biblioteca `rich` é **opcional** (interface a cores):
+Só precisa do Python 3.9+. As bibliotecas `pygame` (janela gráfica 2D) e `rich` (cores no terminal) são **opcionais**:
 
 ```
-pip install rich        # opcional (menus, mão, recompensas e recordes a cores)
-python main.py          # jogar (usa cores se o rich estiver instalado)
+pip install pygame      # opcional: interface gráfica 2D (Fase 3)
+pip install rich        # opcional: menus, mão, recompensas e recordes a cores no terminal
+python main.py          # jogar (janela gráfica se houver pygame; senão rich; senão texto)
+python main.py --rich   # forçar a interface a cores no terminal
 python main.py --plain  # forçar o modo texto simples
 
 python -m unittest discover -s tests -t .   # testes automáticos
@@ -41,6 +43,33 @@ python simulate.py                          # simula 300 runs por bot e por modo
   combate, e escolher "Continuar a run guardada" no menu: retomas no mesmo ponto, com as
   mesmas cartas na mão e o mesmo inimigo (só existe uma run guardada de cada vez). Sair não
   serve para repetir um combate: ver "Gravação à prova de batota".
+
+## Interface gráfica (Fase 3)
+`ui_pygame.py` é mais uma implementação do contrato `GameUI`: a lógica (`Game`, `Battle`, `Deck`...)
+**não mudou e não importa o pygame**. Cada método `choose_*` corre o seu próprio ciclo de
+eventos e só devolve quando o jogador decide, por isso a gravação à prova de batota
+(`RoomRecorder`) e os bots continuam a funcionar. Tudo é desenhado por código (sem imagens).
+- **Ecrãs**: menu, nome, ajuda, recordes (um separador por modo), combate, compra do turno,
+  recompensa, REFACTOR/MUTAÇÃO (grelha com pré-visualização "agora -> depois"), relíquias e fim da run.
+- **Combate**: mão de cartas com custo, ícone, tipo e mutação; inimigo desenhado por código com a
+  intenção do turno (o boss mostra "?" e o histórico); barras de vida animadas, energia, baralho,
+  descarte, relíquias (com descrição ao passar o rato) e registo colorido.
+- **Efeitos**: números de dano a subir, tremor e flash no inimigo, partículas quando morre, borda
+  vermelha quando levas dano, "glitch" nos inimigos e fundo de código a cair.
+- **Menu principal**: título e opções à esquerda (rato, números ou setas + Enter, com descrição de cada
+  modo) e, à direita, uma "vitrina" com os inimigos a rodar e o código real que os comanda
+  (`enemies.py`) a ser escrito com realce de sintaxe, sobre o fundo de código a cair.
+- **Cartas a voar**: a carta jogada voa da mão até ao inimigo (ataques e debuffs) ou ao jogador, e o dano
+  só "acontece" quando ela chega; a carta comprada voa do baralho para a mão.
+- **Previsão de dano**: junto à vida do jogador aparece "Vais levar -X" (já com bloqueio, parry e
+  vulnerável) e o troço da barra que vais perder pisca; muda ao jogares defesas. "LETAL!" avisa se morres.
+  O boss esconde as ações, por isso não tem previsão.
+- **Ícones de estado**: Vulnerável, Fraco, Envenenado, Parry e Debug Mode aparecem como ícones com o
+  número de turnos; ao passar o rato sai a explicação. A intenção do inimigo também explica o que faz.
+- **Som e música** (`audio.py`): 21 efeitos (cliques do rato, teclas ao escrever o nome, hover nas opções, combate...) e 3 pistas (menu animada, combate, boss) sintetizados por código,
+  sem ficheiros nem numpy. Sem placa de som o jogo funciona em silêncio.
+- **Controlos**: rato, ou teclado (1-9 escolhe, 0/Espaço termina o turno, Esc volta atrás); F11 ecrã
+  inteiro; M liga/desliga o som.
 
 ## Modos de jogo
 | Modo | Salas | Boss | Relíquias depois das salas |
@@ -112,13 +141,15 @@ Todos os valores de equilíbrio estão em `config.py`, `modes.py` e no topo de `
 | `rng.py` | Gerador aleatório do jogo (separado do `random` das interfaces e dos bots) |
 | `savegame.py` | `SaveGame` e `RunState`: início da sala, semente e respostas gravadas em `save.json` |
 | `ui.py` / `ui_rich.py` | `RunUI` e `GameUI` (abstratas: o contrato), `TextUI` (texto) e `RichUI` (cores, tabelas e painéis): toda a interface, separada da lógica |
+| `ui_pygame.py` | `PygameUI` (janela 2D), `Rain` (fundo animado) e `predict_damage`: implementa `GameUI` com ciclos de eventos por ecrã |
+| `audio.py` | `Audio`: efeitos e música sintetizados em Python puro (numa thread), com `mute` e silêncio seguro sem placa de som |
 | `game.py` | `Game`: menu e ciclo da run |
 | `simulate.py` | Bots para validar o equilíbrio |
 | `tests/` | Testes automáticos `unittest` (um por regra) |
 
 ## Requisitos da disciplina
 - **R1**: mais de 4 classes próprias; atributos `_hp`, `_energy`, `_block`... só mudam por métodos (propriedades só de leitura cá fora).
-- **R2**: `Card` (abstrata) com 11 subclasses que redefinem `_effect()` (o `play()` é um template method que aplica depois os ganchos da mutação; algumas herdam de outras: `PiercingAttackCard` e `RecoilAttackCard` herdam de `AttackCard`); `Enemy` (abstrata) com 10 subclasses que redefinem `choose_action()`; `Intent` (abstrata) com 8 subclasses que redefinem `describe()` e `execute()`; `Relic` com 15 subclasses e `Mutation` com 7, que redefinem ganchos; `Player` redefine `receive_attack()` e `outgoing_damage()`; `RunUI` (abstrata) é implementada pela `TextUI`, pelo `RichUI`, pelos bots e pelo `RoomRecorder` (decorator); `GameUI` acrescenta os menus; `RichUI` herda de `TextUI` e redefine só os métodos `_show_*` (template method).
+- **R2**: `Card` (abstrata) com 11 subclasses que redefinem `_effect()` (o `play()` é um template method que aplica depois os ganchos da mutação; algumas herdam de outras: `PiercingAttackCard` e `RecoilAttackCard` herdam de `AttackCard`); `Enemy` (abstrata) com 10 subclasses que redefinem `choose_action()`; `Intent` (abstrata) com 8 subclasses que redefinem `describe()` e `execute()`; `Relic` com 15 subclasses e `Mutation` com 7, que redefinem ganchos; `Player` redefine `receive_attack()` e `outgoing_damage()`; `RunUI` (abstrata) é implementada pela `TextUI`, pelo `RichUI`, pela `PygameUI`, pelos bots e pelo `RoomRecorder` (decorator); `GameUI` acrescenta os menus; `RichUI` herda de `TextUI` e redefine só os métodos `_show_*` (template method).
 - **R3**: baralho, mão e descarte são listas de `Card`; recordes em `scores.json` e run gravada em `save.json` (início da sala, semente e respostas), ambos lidos e escritos.
 - **R4**: entradas inválidas são repetidas; energia insuficiente é recusada; ficheiros de recordes ou de gravação em falta, corrompidos ou adulterados não rebentam o jogo; os ficheiros são escritos de forma atómica (um corte a meio não os estraga); nomes impróprios são recusados (e ignorados se vierem de um ficheiro editado); começar uma run nova com uma gravação existente pede confirmação; README, diagrama e testes automáticos.
 
@@ -196,6 +227,7 @@ classDiagram
     class NaiveBot
     class TextUI
     class RichUI
+    class PygameUI
     Character <|-- Player
     Character <|-- Enemy
     Enemy <|-- Bug
@@ -245,6 +277,7 @@ classDiagram
     RunUI <|-- GameUI
     GameUI <|-- TextUI
     TextUI <|-- RichUI
+    GameUI <|-- PygameUI
     RunUI <|-- NaiveBot
     RunUI <|-- RoomRecorder
     RoomRecorder o-- RunUI

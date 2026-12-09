@@ -9,8 +9,8 @@ boss final (**O Rootkit**). Escolhe o modo **Normal (10 salas)** ou **Rápido (5
 Só precisa do Python 3.9+. As bibliotecas `pygame` (janela gráfica 2D) e `rich` (cores no terminal) são **opcionais**:
 
 ```
-pip install pygame      # opcional: interface gráfica 2D (Fase 3)
-pip install rich        # opcional: menus, mão, recompensas e recordes a cores no terminal
+pip install pygame      # interface gráfica 2D (Fase 3)
+pip install rich        # menus, mão, recompensas e recordes a cores no terminal
 python main.py          # jogar (janela gráfica se houver pygame; senão rich; senão texto)
 python main.py --rich   # forçar a interface a cores no terminal
 python main.py --plain  # forçar o modo texto simples
@@ -100,7 +100,7 @@ Uma carta mutada continua a ser um `AttackCard`, um `DefenseCard`... (a mutaçã
 pendurado na carta, não uma subclasse), e grava-se como `Segfault|Vampírico`.
 
 ## Gravação à prova de batota
-Se só se gravasse entre salas, sair a meio de um combate difícil e continuar repunha o
+Se só gravasse entre salas, sair a meio de um combate difícil e continuar repunha o
 estado anterior (*save scumming*). Aqui cada sala corre com uma **semente** e o jogo grava,
 resposta a resposta, tudo o que o jogador decide nessa sala (`replay.py`). Ao continuar,
 a sala volta a correr com a mesma semente e as respostas gravadas são repetidas em

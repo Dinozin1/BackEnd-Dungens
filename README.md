@@ -100,7 +100,7 @@ Uma carta mutada continua a ser um `AttackCard`, um `DefenseCard`... (a mutaçã
 pendurado na carta, não uma subclasse), e grava-se como `Segfault|Vampírico`.
 
 ## Gravação à prova de batota
-Se só gravasse entre salas, sair a meio de um combate difícil e continuar repunha o
+Se só se gravasse entre salas, sair a meio de um combate difícil e continuar repunha o
 estado anterior (*save scumming*). Aqui cada sala corre com uma **semente** e o jogo grava,
 resposta a resposta, tudo o que o jogador decide nessa sala (`replay.py`). Ao continuar,
 a sala volta a correr com a mesma semente e as respostas gravadas são repetidas em
